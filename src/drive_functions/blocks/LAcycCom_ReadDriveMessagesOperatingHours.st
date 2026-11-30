@@ -1,8 +1,8 @@
 USING System.Timer;
 USING System.DateTime;
 USING System.Math;
-USING Siemens.Simatic.Hardware.Utilities;
-USING Siemens.Simatic.Clocks;
+USING Siemens.S7.Hardware.Utilities;
+USING Siemens.S7.Clocks;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL
@@ -115,7 +115,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             /// TRUE: CPU time is not yet read
             _cpuTimeNotRead : BOOL;
             /// Static variable represents r2124[0] - ms, convert to TOD
-            _driveObjectTOD : TIME_OF_DAY;
+            _driveObjectTOD : LTIME_OF_DAY;
             /// Static variable represents r2124[1] - days
             _driveObjectDays : DINT;
             /// Difference in days between actual time from system runtime counter and time from come message
@@ -140,11 +140,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             // Temporary variable for days
             tempDriveObjectDays : DINT;
             // Temporary variable for data type TOD
-            tempDriveObjectTOD : TIME_OF_DAY;
+            tempDriveObjectTOD : LTIME_OF_DAY;
             /// Temporary variable for days
             tempDays : DINT;
             /// Temporary variable for time of day
-            tempTOD : TIME_OF_DAY;
+            tempTOD : LTIME_OF_DAY;
             // Return value of system function
             tempRetValWord : WORD;
             // Temporary variable for quititent
@@ -462,7 +462,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                             // CU Time from parameter r2124
                             IF _cuTimeNotRead = TRUE THEN
                                 _driveObjectDays := TO_DINT(_dataset[33].dwordValue);   // Days as DINT
-                                _driveObjectTOD := TO_TOD(TO_LWORD(TO_LINT(_dataset[32].dwordValue) * LINT#1000000)); // ms convert to TOD
+                                _driveObjectTOD := TO_LTOD(TO_LWORD(TO_LINT(_dataset[32].dwordValue) * LINT#1000000)); // ms convert to TOD
                                 _cuTimeNotRead := FALSE;
                             END_IF;
                         
@@ -477,7 +477,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                     _buffer[_offset].info := TO_UDINT(_dataset[tempIndex + OFFSET_INFO].dwordValue);
                                     tempDriveObjectDays := TO_DINT(_dataset[tempIndex + OFFSET_DAYS].dwordValue);
-                                    tempDriveObjectTOD := TO_TOD(TO_LWORD(_dataset[tempIndex + OFFSET_MS].dwordValue));
+                                    tempDriveObjectTOD := TO_LTOD(TO_LWORD(_dataset[tempIndex + OFFSET_MS].dwordValue));
                                     //=======================================================================================================================================
                                     // Calcutation "come Date and Time" of G120. This CUs (all G120 except CU230P-2) have only system runtime counter...
                                     // comeDateAndTime = CPU Time(statCPUTime) - (difference statCUDays and tempDays) - (difference statCUTOD and tempTOD)
@@ -485,28 +485,28 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                     _buffer[_offset].comeDateAndTime := _cpuTime;
                                     IF ABS(_diffDays) <= MAX_COUNT_DAYS THEN  // Max value of variable Time is T#24d
                                         tempDays := (TO_DINT(TO_LWORD(_buffer[_offset].comeDateAndTime)) / DAYS_TO_MS) - _diffDays; // Difference drive object days to diff days
-                                        tempTOD := TO_TOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
-                                        NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), TO_LTOD(tempTOD), _buffer[_offset].comeDateAndTime); // create new date and time based on day difference and current time of day
+                                        tempTOD := TO_LTOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
+                                        NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), tempTOD, _buffer[_offset].comeDateAndTime); // create new date and time based on day difference and current time of day
 
                                     ELSE // When count of days > 24 then must be sliced
                                         tempQuitient := _diffDays / MAX_COUNT_DAYS;
                                         tempRemainder := _diffDays MOD MAX_COUNT_DAYS;
                                             FOR tempSort := 1 TO TO_SINT(tempQuitient) DO
                                             tempDays := (TO_DINT(TO_LWORD(_buffer[_offset].comeDateAndTime)) / DAYS_TO_MS) - (MAX_COUNT_DAYS * DAYS_TO_MS);
-                                            tempTOD := TO_TOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
-                                            NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), TO_LTOD(tempTOD), _buffer[_offset].comeDateAndTime); // create new date and time based on day difference and current time of day
+                                            tempTOD := TO_LTOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
+                                            NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), tempTOD, _buffer[_offset].comeDateAndTime); // create new date and time based on day difference and current time of day
                                         END_FOR;                    
                                         tempDays := (TO_DINT(TO_LWORD(_buffer[_offset].comeDateAndTime)) / DAYS_TO_MS) - (tempRemainder * DAYS_TO_MS); // Difference statCUDays and tempDays in format Time
-                                        tempTOD := TO_TOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
-                                        NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), TO_LTOD(tempTOD), _buffer[_offset].comeDateAndTime);
+                                        tempTOD := TO_LTOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
+                                        NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), tempTOD, _buffer[_offset].comeDateAndTime);
                                     END_IF;
 
                                     // tempTime := T_DIFF(IN1 := statDriveObjectTOD, IN2 := tempDriveObjectTOD); // Difference statCUTOD and tempTOD in format Time - ms
                                     // statBuffer.comeDateAndTime[statOffset] := T_SUB(IN1 := statBuffer.comeDateAndTime[statOffset], IN2 := tempTime); // Subtraction ms    
 
                                     tempDays := TO_DINT(TO_LWORD(_driveObjectTOD)) - TO_DINT(TO_LWORD(tempDriveObjectTOD)) / DAYS_TO_MS; // Difference statCUTOD and tempTOD in format Time - ms
-                                    tempTOD := TO_TOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
-                                    NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), TO_LTOD(tempTOD), _buffer[_offset].comeDateAndTime);
+                                    tempTOD := TO_LTOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
+                                    NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), tempTOD, _buffer[_offset].comeDateAndTime);
 
                                     //=======================================================================================================================================
                                     _buffer[_offset].messageType := _currentMessage; // Identifier for message

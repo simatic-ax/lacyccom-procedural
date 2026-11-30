@@ -1,6 +1,6 @@
 USING System.Timer;
 USING System.Math;
-USING Siemens.Simatic.DistributedIO;
+USING Siemens.S7.DistributedIO;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL

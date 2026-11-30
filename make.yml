@@ -1,0 +1,13 @@
+# Build configuration for 'apax make' (replaces 'targets' and 'APAX_BUILD_ARGS' of apax.yml)
+MakeConfiguration:
+  - Name: Debug
+    Type: lib
+    # Targets which will be compiled (formerly "1500" -> "s7")
+    Targets:
+      - llvm
+      - s7
+    # Kept as "bin" so that the 'files' entry of apax.yml still ships the build output
+    OutputDirectory: bin
+    StCompiler:
+      # Generate debug information (formerly '--debug')
+      Debug: true
