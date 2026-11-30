@@ -1,6 +1,6 @@
 USING System.Timer;
-USING Siemens.Simatic.Hardware.Utilities;
-USING Siemens.Simatic.Diagnostics;
+USING Siemens.S7.Hardware.Utilities;
+USING Siemens.S7.Diagnostics;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL

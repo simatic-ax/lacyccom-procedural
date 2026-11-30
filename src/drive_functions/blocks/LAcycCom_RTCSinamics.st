@@ -1,9 +1,9 @@
 USING System.Timer;
 USING System.Math;
-USING Siemens.Simatic.DistributedIO;
-USING Siemens.Simatic.Hardware.Utilities;
-USING Siemens.Simatic.MemoryAccess;
-USING Siemens.Simatic.Clocks;
+USING Siemens.S7.DistributedIO;
+USING Siemens.S7.Hardware.Utilities;
+USING Siemens.S7.MemoryAccess;
+USING Siemens.S7.Clocks;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE

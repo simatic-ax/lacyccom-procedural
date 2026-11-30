@@ -1,7 +1,7 @@
 USING System.Timer;
 USING System.DateTime;
-USING Siemens.Simatic.Hardware.Utilities;
-USING Siemens.Simatic.Clocks;
+USING Siemens.S7.Hardware.Utilities;
+USING Siemens.S7.Clocks;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL

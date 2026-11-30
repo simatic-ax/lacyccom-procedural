@@ -12,11 +12,6 @@ repository:
   type: git
   url: https://github.com/simatic-ax/lacyccom-procedural
 
-# Targets which will be compiled with 'apax build'
-targets:
-  - "1500"
-  - "llvm"
-
 # Registry information, to other npm-registries where Apax packages are located
 # '@scope': 'registry-url'
 registries:
@@ -31,28 +26,23 @@ publicKeys:
 
 # Catalog to be intalled
 catalogs:
-  "@ax/simatic-ax": ^2510.0.0
+  "@ax-as/s7-catalog": ^2610.1.0
 
 # Dependencies
 devDependencies:
-  "@ax/sdk": ^2510.0.0
+  "@ax-as/s7-sdk": ^2610.1.0
   "@simatic-ax/snippetscollection": ^1.0.0
 
 dependencies:
-  "@ax/system-timer": ^10.2.7
-  "@ax/system-serde": ^10.2.7
-  "@ax/system-datetime": ^10.2.7
-  "@ax/simatic-hardware-utilities": ^6.0.19
-  "@ax/simatic-distributedio": ^11.0.14
-  "@ax/simatic-memoryaccess": ^6.0.19
-  "@ax/simatic-clocks": ^11.0.14
-  "@ax/simatic-diagnostics-hardware": ^11.0.0
-  "@ax/simatic-diagnostics": ^5.0.14
-
-# Project variables
-variables:
-  APAX_BUILD_ARGS:
-    - '--debug'
+  "@ax-as/system-timer-lib": ^11.0.232
+  "@ax-as/system-serde-lib": ^11.0.232
+  "@ax-as/system-datetime-lib": ^11.0.232
+  "@ax-as/s7-hardware-utilities-lib": ^7.0.40
+  "@ax-as/s7-distributedio-lib": ^12.0.39
+  "@ax-as/s7-memoryaccess-lib": ^7.0.40
+  "@ax-as/s7-clocks-lib": ^12.0.86
+  "@ax-as/s7-diagnostics-hardware-lib": ^12.0.51
+  "@ax-as/s7-diagnostics-lib": ^6.0.57
 
 # Files, which will be shipped with the library
 files:
