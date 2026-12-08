@@ -1,7 +1,7 @@
 USING System.Timer;
 USING System.DateTime;
-USING Siemens.Simatic.Hardware.Utilities;
-USING Siemens.Simatic.Clocks;
+USING Siemens.S7.Hardware.Utilities;
+USING Siemens.S7.Clocks;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL
@@ -206,8 +206,8 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             _offset := SINT#0;
             _indexNew := 0;
             diagnostics := tempVoidDiagnostics;
-            diagnostics.firstParameterError := -1; // V1.3.2
-            diagnostics.errorValue := USINT#16#FF; // V1.3.2
+            diagnostics.firstParameterError := -1;
+            diagnostics.errorValue := USINT#16#FF;
             _warningNoMessages := FALSE;
             _warningRetriggering := FALSE;
             _currentMessage := SINT#0;
@@ -220,7 +220,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             
             IF (_driveObjectId > MAX_DRIVE_OBJECT_NO)
                 OR (_driveObjectId = 0)
-            THEN // V1.5.2
+            THEN
                 // Wrong drive object ID at input
                 _error := TRUE;
                 _status := DriveFunctionStatus#ERR_INVALID_DRIVE_OBJECT_ID;

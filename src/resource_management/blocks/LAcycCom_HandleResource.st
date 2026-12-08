@@ -163,7 +163,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                 error := TRUE;
                 waitingForResource := FALSE;
                 resourceAssigned := FALSE;
-                RETURN; // V1.1.3
+                RETURN;
             ELSE
                 
                 tempRequestBufferElement := requestBuffer[_bufferIndex];
@@ -179,7 +179,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     waitingForResource := FALSE;
                     error := TRUE;
                     status := ResourcesStatus#ERR_RESOURCE_REJECTED_WHILE_WAITING;
-                    RETURN; // V1.1.3
+                    RETURN;
                     
                 ELSIF (tempCurReqState.%X2 = TRUE) THEN
                     // Request already released
@@ -187,12 +187,12 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     resourceAssigned := FALSE;
                     error := TRUE;
                     status := ResourcesStatus#ERR_RESOURCE_RELEASED_WHILE_WAITING;
-                    RETURN; // V1.1.3
+                    RETURN;
                 
                 ELSIF (tempCurReqState.%X1 = TRUE) THEN
                     // Element is enabled
                     IF (_firstCycle = TRUE) THEN
-                        IF (requestBufferHeader.lockBuffer = FALSE) THEN // V1.1.2
+                        IF (requestBufferHeader.lockBuffer = FALSE) THEN
                             requestBufferHeader.lockBuffer := TRUE;
                             
                             FOR tempIndex := requestBufferHeader.bufferLowerBound TO requestBufferHeader.bufferUpperBound DO
@@ -210,7 +210,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                 END_IF;
                             END_FOR;
                         
-                            requestBufferHeader.lockBuffer := FALSE; // V1.1.2
+                            requestBufferHeader.lockBuffer := FALSE;
                             waitingForResource := FALSE;
                             resourceAssigned := TRUE;
                             status := ResourcesStatus#STATUS_RESOURCE_ASSIGNED;
@@ -232,8 +232,8 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             IF (_bufferIndex < 0) OR (_bufferIndex > requestBufferHeader.bufferUpperBound) THEN
                 status := ResourcesStatus#ERR_INVALID_BUF_IDX;
             ELSE
-                _firstCycle := TRUE; // V1.1.2
-                IF requestBufferHeader.lockBuffer = FALSE THEN // V1.1.2
+                _firstCycle := TRUE;
+                IF requestBufferHeader.lockBuffer = FALSE THEN
                     requestBufferHeader.lockBuffer := TRUE;
                     
                     tempRequestBufferElement := requestBuffer[_bufferIndex];

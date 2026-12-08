@@ -1,9 +1,9 @@
 USING System.Timer;
 USING System.Math;
-USING Siemens.Simatic.DistributedIO;
-USING Siemens.Simatic.Hardware.Utilities;
-USING Siemens.Simatic.MemoryAccess;
-USING Siemens.Simatic.Clocks;
+USING Siemens.S7.DistributedIO;
+USING Siemens.S7.Hardware.Utilities;
+USING Siemens.S7.MemoryAccess;
+USING Siemens.S7.Clocks;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE
@@ -280,8 +280,8 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             diagnostics.driveObjectId := SINT#1;
             diagnostics.hardwareId := _telegramAddress;
             diagnostics.parameterCount := 1;
-            diagnostics.firstParameterError := _firstParameterError; // V1.3.2
-            diagnostics.errorValue := USINT#16#FF; // V1.3.2
+            diagnostics.firstParameterError := _firstParameterError;
+            diagnostics.errorValue := USINT#16#FF;
             
             _instOnDelay(signal := FALSE,
                          duration := TIMER_ALLOCATION);
@@ -769,19 +769,19 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                     END_IF;
                                 
                                 ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fbSubState = RTCSinamicsStates#FB_BUSY_WriteRecord_TIMESTAMP) THEN  // Processing completed without errors
-                                    _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                    _errorCount := UINT#0;  // Reset error counter
                                     _fbSubState := RTCSinamicsStates#FB_BUSY_ReadRecord_TIMESTAMP; // WriteRecord completed and continue with ReadRecord
                                 
                                 ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fbSubState = RTCSinamicsStates#FB_BUSY_WriteRecord_TIME_DAYS) THEN  // Processing completed without errors
-                                    _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                    _errorCount := UINT#0;  // Reset error counter
                                     _fbSubState := RTCSinamicsStates#FB_BUSY_ReadRecord_TIME_DAYS; // WriteRecord completed and continue with ReadRecord
                                 
                                 ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fbSubState = RTCSinamicsStates#FB_BUSY_WriteRecord_TIME_MSEC) THEN  // Processing completed without errors
-                                    _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                    _errorCount := UINT#0;  // Reset error counter
                                     _fbSubState := RTCSinamicsStates#FB_BUSY_ReadRecord_TIME_MSEC; // WriteRecord completed and continue with ReadRecord
                                 
                                 ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fbSubState = RTCSinamicsStates#FB_BUSY_WriteRecord_RD_PING) THEN
-                                    _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                    _errorCount := UINT#0;  // Reset error counter
                                     _fbSubState := RTCSinamicsStates#FB_BUSY_ReadRecord_RD_PING; // WriteRecord completed and continue with ReadRecord
                                 END_IF; // statCmdError = TRUE
                             
@@ -833,7 +833,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             ELSE
                                                 _errorCount := _errorCount + UINT#1;  // Increment internal error counter
                                                 _fbSubStateOld := _fbSubState;
-                                                // V1.3.2. If error 80A0 then should be retry with WriteRecord command
+                                                // If error 80A0 then should be retry with WriteRecord command
                                                 IF (tempStatusWord = WORD#16#80A0) AND _fbSubState = RTCSinamicsStates#FB_BUSY_ReadRecord_TIMESTAMP THEN
                                                 _fbSubStateOld := RTCSinamicsStates#FB_BUSY_WriteRecord_TIMESTAMP;
                                                 ELSIF (tempStatusWord = WORD#16#80A0) AND _fbSubState = RTCSinamicsStates#FB_BUSY_ReadRecord_TIME_DAYS THEN
@@ -914,7 +914,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                 _parameter[0].errorValue := TO_USINT(_respParameterData[tempPointer + 3]);
                                                 IF (_firstParameterError = NO_PARAMETER_ERROR) THEN
                                                     diagnostics.firstParameterError := 0;
-                                                    diagnostics.errorValue := _parameter[0].errorValue; // V1.3.2
+                                                    diagnostics.errorValue := _parameter[0].errorValue;
                                                     _firstParameterError := 0;
                                                     _error := TRUE;
                                                     _stateNumber := _fbSubState;
@@ -1011,7 +1011,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _stateNumber := _fbState;
                         _fbState := RTCSinamicsStates#FB_ERROR;
                         
-                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN // V1.5.1
+                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN
                         requestBufferHeader.lockBuffer := TRUE;
                         IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                             requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -1048,7 +1048,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             IF (_stateNumber <> RTCSinamicsStates#FB_FIRST_CYCLE) AND (_stateNumber <> RTCSinamicsStates#FB_ALLOCATE)
                 AND (_busy = TRUE) AND (_withoutResourceManager = FALSE)
             THEN
-                IF requestBufferHeader.lockBuffer = FALSE THEN  // V1.5.1
+                IF requestBufferHeader.lockBuffer = FALSE THEN
                     requestBufferHeader.lockBuffer := TRUE;
                     IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                         requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -1111,7 +1111,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
         
         // Write static values to outputs
         IF _busy = FALSE OR _error = FALSE
-        THEN  // V1.5.1
+        THEN
             error := _error;
             status := _status;
         END_IF;

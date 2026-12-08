@@ -1,6 +1,6 @@
 USING System.Timer;
 USING System.Math;
-USING Siemens.Simatic.DistributedIO;
+USING Siemens.S7.DistributedIO;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL
@@ -324,7 +324,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     END_FOR;
 
                     // Initialization after start
-                    IF driveObjectId < 0 THEN // V1.5
+                    IF driveObjectId < 0 THEN
                         _dataRecordNo := 16#B02E; // Base Mode Parameter Access local; doId not relevant
                         _doId := BYTE#0;
 
@@ -333,7 +333,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _dataRecordNo := DINT#16#B02F; // Base Mode Parameter Access global
                         _doId := TO_BYTE(driveObjectId);
 
-                    ELSE // V1.5.2
+                    ELSE
                         // Wrong drive object ID at input
                         _error := TRUE;
                         _stateNumber := _fBState;
@@ -347,12 +347,12 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     diagnostics.hardwareId := _hwId;
                     diagnostics.parameterCount := 2;
                     _countOfElements := 2;
-                    diagnostics.firstParameterError := _firstParameterError; // V1.3.2
-                    diagnostics.errorValue := USINT#16#FF; // V1.3.2
+                    diagnostics.firstParameterError := _firstParameterError;
+                    diagnostics.errorValue := USINT#16#FF;
 
                     _parameter[0].parameterNo := UINT#0;
                     _parameter[1].parameterNo := UINT#0;
-                    _parameterRam2Rom[0].parameterNo := UINT#0; // V1.3.3
+                    _parameterRam2Rom[0].parameterNo := UINT#0;
 
                     _parameter[0].index := UINT#0;
                     _parameter[1].index := UINT#0;
@@ -535,7 +535,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                             diagnostics.parameterCount := 1;
                             _countOfElements := 1;
 
-                            // Clearing the receive buffer V1.3.3
+                            // Clearing the receive buffer
                             _respParameterHeader := tempVoidHeader;
                             FOR tempIndex := 0 TO LENGTH_READ_PARAMETER_TELEGRAM_UPPER_LIM DO
                                 _respParameterData[tempIndex] := BYTE#16#00;
@@ -551,7 +551,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                             // Copying the dataset into a static variable
                             _parameterRam2Rom[0].index := UINT#0;
-                            IF (_fBSubState = DriveRamToRomStates#FB_BUSY_WRITE_PARAM_971) THEN // V1.3.3
+                            IF (_fBSubState = DriveRamToRomStates#FB_BUSY_WRITE_PARAM_971) THEN
                                 _parameterRam2Rom[0].parameterNo := UINT#971; // Save drive object parameters
                                 _fBSubState := DriveRamToRomStates#FB_BUSY_WriteRecord_WRITE_PARAM_971;
                             ELSE
@@ -593,12 +593,12 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                             _cyclicTimerStart := TRUE;
                             IF (_instOnDelay.output = TRUE) THEN
                                 _cyclicTimerStart := FALSE;
-                                _fBSubState := _fBSubStateOld; // V1.3.3
+                                _fBSubState := _fBSubStateOld;
                             END_IF;
 
                         DriveRamToRomStates#FB_BUSY_CHECK_PARAM_971, DriveRamToRomStates#FB_BUSY_CHECK_PARAM_977:
 
-                            // Clearing the receive buffer V1.3.3
+                            // Clearing the receive buffer
                             _respParameterHeader := tempVoidHeader;
                             FOR tempIndex := 0 TO LENGTH_READ_PARAMETER_TELEGRAM_UPPER_LIM DO
                                 _respParameterData[tempIndex] := BYTE#16#00;
@@ -612,7 +612,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                             _reqReadParameterHeader.doId := _doId;  // Drive object identification number of CU
                             _reqReadParameterHeader.parameterNo := TO_BYTE(_countOfElements);  // Count of parameters
 
-                            IF _fBSubState = DriveRamToRomStates#FB_BUSY_CHECK_PARAM_971 THEN // V1.3.3
+                            IF _fBSubState = DriveRamToRomStates#FB_BUSY_CHECK_PARAM_971 THEN
                                 _parameterRam2Rom[0].parameterNo := UINT#971; // Save drive object parameters
                                 _fBSubState := DriveRamToRomStates#FB_BUSY_WriteRecord_CHECK_971;
 
@@ -722,11 +722,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                     ELSE
                                         _errorCount := _errorCount + UINT#1;  // Increment internal error counter
-                                        _fBSubStateOld := _fBSubState; // // V1.3.3
+                                        _fBSubStateOld := _fBSubState;
                                         _fBSubState := DriveRamToRomStates#FB_BUSY_WAIT;
                                     END_IF;
 
-                                ELSIF (_fBSubState = DriveRamToRomStates#FB_BUSY_WriteRecord_CHECK_971) OR (_fBSubState = DriveRamToRomStates#FB_BUSY_WriteRecord_CHECK_977) THEN // V1.3.3
+                                ELSIF (_fBSubState = DriveRamToRomStates#FB_BUSY_WriteRecord_CHECK_971) OR (_fBSubState = DriveRamToRomStates#FB_BUSY_WriteRecord_CHECK_977) THEN
                                     _error := TRUE;
                                     _stateNumber := _fBSubState;
                                     _subfunctionStatus := tempStatusWord;
@@ -742,23 +742,23 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                 END_IF;
 
                             ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fBSubState = DriveRamToRomStates#FB_BUSY_WriteRecord_READ) THEN  // Processing completed without errors
-                                _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                _errorCount := UINT#0;  // Reset error counter
                                 _fBSubState := DriveRamToRomStates#FB_BUSY_ReadRecord_READ; // WriteRecord completed and continue with ReadRecord
 
                             ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fBSubState = DriveRamToRomStates#FB_BUSY_WriteRecord_WRITE_PARAM_971) THEN  // Processing completed without errors
-                                _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                _errorCount := UINT#0;  // Reset error counter
                                 _fBSubState := DriveRamToRomStates#FB_BUSY_ReadRecord_WRITE_PARAM_971; // WriteRecord completed and continue with ReadRecord
 
                             ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fBSubState = DriveRamToRomStates#FB_BUSY_WriteRecord_CHECK_971) THEN  // Processing completed without errors
-                                _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                _errorCount := UINT#0;  // Reset error counter
                                 _fBSubState := DriveRamToRomStates#FB_BUSY_ReadRecord_CHECK_971; // WriteRecord completed and continue with ReadRecord
 
                             ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fBSubState = DriveRamToRomStates#FB_BUSY_WriteRecord_WRITE_PARAM_977) THEN  // Processing completed without errors
-                                _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                _errorCount := UINT#0;  // Reset error counter
                                 _fBSubState := DriveRamToRomStates#FB_BUSY_ReadRecord_WRITE_PARAM_977; // WriteRecord completed and continue with ReadRecord
 
                             ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fBSubState = DriveRamToRomStates#FB_BUSY_WriteRecord_CHECK_977) THEN  // Processing completed without errors
-                                _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                _errorCount := UINT#0;  // Reset error counter
                                 _fBSubState := DriveRamToRomStates#FB_BUSY_ReadRecord_CHECK_977; // WriteRecord completed and continue with ReadRecord
                                 
                             END_IF; // _cmdError = TRUE
@@ -811,7 +811,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                         ELSE
                                             _errorCount := _errorCount + UINT#1;  // Increment internal error counter
                                             _fBSubStateOld := _fBSubState;
-                                            // V1.3.2. If error 80A0 then should be retry with WriteRecord command
+                                            // If error 80A0 then should be retry with WriteRecord command
                                             IF (tempStatusWord = WORD#16#80A0) AND _fBSubState = DriveRamToRomStates#FB_BUSY_ReadRecord_CHECK_971 THEN
                                                 _fBSubStateOld := DriveRamToRomStates#FB_BUSY_WriteRecord_CHECK_971;
                                             ELSIF (tempStatusWord = WORD#16#80A0) AND _fBSubState = DriveRamToRomStates#FB_BUSY_ReadRecord_WRITE_PARAM_971 THEN
@@ -826,7 +826,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                 _fBSubState := DriveRamToRomStates#FB_BUSY_WAIT;
                                         END_IF; // _errorCount >= #MAX_ERROR_COUNT
 
-                                    ELSIF (_fBSubState = DriveRamToRomStates#FB_BUSY_ReadRecord_CHECK_971) OR (_fBSubState = DriveRamToRomStates#FB_BUSY_ReadRecord_CHECK_977) THEN // V1.3.3
+                                    ELSIF (_fBSubState = DriveRamToRomStates#FB_BUSY_ReadRecord_CHECK_971) OR (_fBSubState = DriveRamToRomStates#FB_BUSY_ReadRecord_CHECK_977) THEN
                                         _error := TRUE;
                                         _stateNumber := _fBSubState;
                                         _subfunctionStatus := tempStatusWord;
@@ -883,7 +883,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                 ELSIF (_cmdBusy = FALSE) AND (tempCmdValid = TRUE) AND (_error = FALSE) THEN
                                     // Analyse of the response buffer
 
-                                    IF (_fBSubState = DriveRamToRomStates#FB_BUSY_ReadRecord_READ) THEN // V1.3.3
+                                    IF (_fBSubState = DriveRamToRomStates#FB_BUSY_ReadRecord_READ) THEN
                                         // If p971 is available then write p971
                                         // otherwise write p977 (e.g. drive S210)
 
@@ -926,7 +926,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             END_IF;
                                         END_FOR;
 
-                                    IF (enableSavingOfWholeDriveSystem = FALSE) THEN // V1.5.3 "old" logic (save parameters of a specific DO) is active, i.e., if p971 is available, p971 is written, otherwise p977 is written if available (e.g. for drive S210)
+                                    IF (enableSavingOfWholeDriveSystem = FALSE) THEN // "old" logic (save parameters of a specific DO) is active, i.e., if p971 is available, p971 is written, otherwise p977 is written if available (e.g. for drive S210)
                                         IF (_parameter[0].errorValue = USINT#16#FF) AND (_error = FALSE) THEN
                                             // Write p971
                                             _cmdBusy := FALSE;
@@ -966,7 +966,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             _fBState := DriveActDeactStates#FB_ERROR;
                                         END_IF;
 
-                                    ELSE // (enableSavingOfWholeDriveSystem = TRUE) V1.5.3 "new" logic to enable saving the parameters of the whole drive system is active, i.e., if p977 is available, p977 is written, otherwise p971 is written if available (e.g. for drive G120)
+                                    ELSE // (enableSavingOfWholeDriveSystem = TRUE) "new" logic to enable saving the parameters of the whole drive system is active, i.e., if p977 is available, p977 is written, otherwise p971 is written if available (e.g. for drive G120)
                                         IF (_parameter[1].errorValue = USINT#16#FF)
                                             AND (_error = FALSE)
                                         THEN
@@ -1009,7 +1009,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                     ELSIF (_fBSubState = DriveRamToRomStates#FB_BUSY_ReadRecord_CHECK_971) OR (_fBSubState = DriveRamToRomStates#FB_BUSY_ReadRecord_CHECK_977) THEN
 
-                                        _parameterRam2Rom[0].format := TO_USINT(_respParameterData[0]);  // Format of the parameter V1.3.3
+                                        _parameterRam2Rom[0].format := TO_USINT(_respParameterData[0]);  // Format of the parameter
                                         // Format = Error
                                         IF (((_parameterRam2Rom[0].format > DriveValueFormats#FORMAT_DOUBLE_WORD) OR
                                             ((_parameterRam2Rom[0].format > DriveValueFormats#FORMAT_FLOATING_POINT) AND (_parameterRam2Rom[0].format < DriveValueFormats#FORMAT_OCTET_STRING)) OR
@@ -1020,11 +1020,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             _parameterRam2Rom[0].errorValue := TO_USINT(_respParameterData[3]);
                                             _firstParameterError := 0;
                                             diagnostics.firstParameterError := _firstParameterError;
-                                            diagnostics.errorValue := _parameterRam2Rom[0].errorValue; // V1.3.2
+                                            diagnostics.errorValue := _parameterRam2Rom[0].errorValue;
                                             _status := DriveFunctionStatus#ERR_PARAMETER;
 
                                             _error := TRUE;
-                                            _stateNumber := _fBSubState; // V1.3.2
+                                            _stateNumber := _fBSubState;
                                             _fBState := DriveActDeactStates#FB_ERROR;
 
                                         ELSE
@@ -1061,14 +1061,13 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                             _parameterRam2Rom[0].errorValue := TO_USINT(_respParameterData[3]);
                                             // Save first parameter error in telegram
-                                            // V1.3.2
                                             _firstParameterError := 0;
                                             diagnostics.firstParameterError := _firstParameterError;
-                                            diagnostics.errorValue := _parameterRam2Rom[0].errorValue; // V1.3.2
+                                            diagnostics.errorValue := _parameterRam2Rom[0].errorValue;
 
                                             _status := DriveFunctionStatus#ERR_PARAMETER;
                                             _error := TRUE;
-                                            _stateNumber := _fBSubState; // V1.3.2
+                                            _stateNumber := _fBSubState;
                                             _fBState := DriveActDeactStates#FB_ERROR;
 
                                         END_IF; // Error occurred during writing process (changing parameter values)
@@ -1113,14 +1112,14 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         ELSE
                             _error := TRUE;
                             _status := DriveFunctionStatus#ERR_UNDEFINED_SUBSTATE;
-                            _stateNumber := _fBSubState; // V1.3.2
+                            _stateNumber := _fBSubState;
                             _fBState := DriveActDeactStates#FB_ERROR;
                     END_CASE;
 
                 ELSE
                     _error := TRUE;
                     _status := DriveFunctionStatus#ERR_COMMAND_TIMEOUT;
-                    _stateNumber := _fBSubState; // V1.3.2
+                    _stateNumber := _fBSubState;
                     _fBState := DriveActDeactStates#FB_ERROR;
                 END_IF; // ((#buffer.element[_allocatedIndex].enable = TRUE) AND (_mode = #MODE_WITH_BUFFER_MANAGER)) OR _mode = #MODE_WITHOUT_BUFFER_MANAGER
 
@@ -1132,7 +1131,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _stateNumber := _fBState;
                         _fBState := DriveActDeactStates#FB_ERROR;
 
-                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN // V1.5.1
+                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN
                         requestBufferHeader.lockBuffer := TRUE;
                         IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                             requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -1170,7 +1169,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             IF (_stateNumber <> DriveActDeactStates#FB_FIRST_CYCLE) AND (_stateNumber <> DriveActDeactStates#FB_ALLOCATE)
             AND (_busy = TRUE) AND (_withoutResourceManager = FALSE)
             THEN
-                IF requestBufferHeader.lockBuffer = FALSE THEN  // V1.5.1
+                IF requestBufferHeader.lockBuffer = FALSE THEN
                     requestBufferHeader.lockBuffer := TRUE;
                     IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                         requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -1220,7 +1219,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
         // Write static values to outputs
         IF _busy = FALSE OR _error = FALSE
-        THEN  // V1.5.1
+        THEN
             error := _error;
             status := _status;
         END_IF;

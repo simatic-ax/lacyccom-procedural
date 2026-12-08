@@ -1,6 +1,6 @@
 USING System.Timer;
 USING System.Math;
-USING Siemens.Simatic.DistributedIO;
+USING Siemens.S7.DistributedIO;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL
@@ -311,7 +311,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     END_FOR;
 
                     // Initalisation after start
-                    IF driveObjectId < 0 THEN // V1.5
+                    IF driveObjectId < 0 THEN
                         _dataRecordNo := 16#B02E; // Base Mode Parameter Access local; doId not relevant
                         _doId := BYTE#0;
 
@@ -321,7 +321,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _dataRecordNo := DINT#16#B02F; // Base Mode Parameter Access global
                         _doId := TO_BYTE(driveObjectId);
 
-                    ELSE // V1.5.2
+                    ELSE
                         // Wrong drive object ID at input
                         _error := TRUE;
                         _stateNumber := _fbState;
@@ -333,8 +333,8 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     diagnostics := tempVoidDiagnostics;
                     diagnostics.driveObjectId := TO_SINT(_doId);
                     diagnostics.hardwareId := _hwId;
-                    diagnostics.firstParameterError := _firstParameterError; // V1.3.2
-                    diagnostics.errorValue := USINT#16#FF; // V1.3.2
+                    diagnostics.firstParameterError := _firstParameterError;
+                    diagnostics.errorValue := USINT#16#FF;
 
                     // Set object mode
                     IF (activateDeactivate = TRUE) THEN
@@ -616,7 +616,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                     ELSE
                                     _errorCount := _errorCount + UINT#1;  // Increment internal error counter
-                                    _fbSubStateOld := _fbSubState; // V1.3.3
+                                    _fbSubStateOld := _fbSubState;
                                     _fbSubState := DriveActDeactStates#FB_BUSY_WAIT;
                                     END_IF;
 
@@ -629,11 +629,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                 END_IF;
 
                             ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fbSubState = DriveActDeactStates#FB_BUSY_WriteRecord_DO_DATA) THEN  // Processing completed without errors
-                                _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                _errorCount := UINT#0;  // Reset error counter
                                 _fbSubState := DriveActDeactStates#FB_BUSY_ReadRecord_DO_DATA; // WriteRecord completed and continue with ReadRecord
 
                             ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fbSubState = DriveActDeactStates#FB_BUSY_WriteRecord_READ) THEN  // Processing completed without errors
-                                _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                _errorCount := UINT#0;  // Reset error counter
                                 _fbSubState := DriveActDeactStates#FB_BUSY_ReadRecord_READ; // WriteRecord completed and continue with ReadRecord
                             END_IF; // _cmdError = TRUE
 
@@ -683,13 +683,10 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                         ELSE
                                             _errorCount := _errorCount + UINT#1;  // Increment internal error counter
                                             _fbSubStateOld := _fbSubState;
-                                            // V1.3.2. If error 80A0 then should be retry with WriteRecord command
-                                            // V1.5.3 Always start with the WriteRecord command if one of the above listed (temporary) errors occurs
-                                            // V1.5.3 IF (tempStatusWord = 16#80A0) AND _fbSubState = LAcycCom_typeDriveActDeactStates#FB_BUSY_ReadRecord_READ THEN
-                                            IF _fbSubState = DriveActDeactStates#FB_BUSY_ReadRecord_READ THEN // V1.5.3
+                                            // Always start with the WriteRecord command if one of the above listed (temporary) errors occurs
+                                            IF _fbSubState = DriveActDeactStates#FB_BUSY_ReadRecord_READ THEN
                                                 _fbSubStateOld := DriveActDeactStates#FB_BUSY_WriteRecord_READ;
-                                            // V1.5.3 ELSIF (tempStatusWord = 16#80A0) AND _fbSubState = LAcycCom_typeDriveActDeactStates#FB_BUSY_ReadRecord_DO_DATA THEN
-                                            ELSIF _fbSubState = DriveActDeactStates#FB_BUSY_ReadRecord_DO_DATA THEN // V1.5.3
+                                            ELSIF _fbSubState = DriveActDeactStates#FB_BUSY_ReadRecord_DO_DATA THEN
                                                 _fbSubStateOld := DriveActDeactStates#FB_BUSY_WriteRecord_DO_DATA;
                                             END_IF;
                                             _fbSubState := DriveActDeactStates#FB_BUSY_WAIT;
@@ -767,7 +764,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                             _firstParameterError := 0;
                                             diagnostics.firstParameterError := _firstParameterError;
-                                            diagnostics.errorValue := _parameter[0].errorValue; // V1.3.2
+                                            diagnostics.errorValue := _parameter[0].errorValue;
                                             _error := TRUE;
                                             _stateNumber := _fbSubState;
                                             _status := DriveFunctionStatus#ERR_PARAMETER;
@@ -798,7 +795,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             // Save first parameter error in telegram
                                             _firstParameterError := 0;
                                             diagnostics.firstParameterError := _firstParameterError;
-                                            diagnostics.errorValue := _parameter[0].errorValue; // V1.3.3
+                                            diagnostics.errorValue := _parameter[0].errorValue;
                                             _error := TRUE;
                                             _stateNumber := _fbSubState;
                                             _status := DriveFunctionStatus#ERR_PARAMETER;
@@ -854,7 +851,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _stateNumber := _fbState;
                         _fbState := DriveActDeactStates#FB_ERROR;
 
-                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN // V1.5.1
+                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN
                         requestBufferHeader.lockBuffer := TRUE;
                         IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                             requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -891,7 +888,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             IF (_stateNumber <> DriveActDeactStates#FB_FIRST_CYCLE) AND (_stateNumber <> DriveActDeactStates#FB_ALLOCATE)
                 AND (_busy = TRUE) AND (_withoutResourceManager = FALSE)
             THEN
-                IF requestBufferHeader.lockBuffer = FALSE THEN  // V1.5.1
+                IF requestBufferHeader.lockBuffer = FALSE THEN
                     requestBufferHeader.lockBuffer := TRUE;
                     IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                         requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -944,7 +941,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
         // Write static values to outputs
         IF _busy = FALSE OR _error = FALSE
-        THEN  // V1.5.1
+        THEN
             error := _error;
             status := _status;
         END_IF;
