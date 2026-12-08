@@ -1,7 +1,7 @@
 USING System.Timer;
 USING System.Math;
-USING Siemens.Simatic.DistributedIO;
-USING Siemens.Simatic.Clocks;
+USING Siemens.S7.DistributedIO;
+USING Siemens.S7.Clocks;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE
@@ -229,8 +229,8 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             diagnostics.driveObjectId := SINT#0;
             diagnostics.hardwareId := _hardwareId;
             diagnostics.parameterCount := COUNT_OF_ELEMENTS;
-            diagnostics.firstParameterError := _firstParameterError; // V1.3.2
-            diagnostics.errorValue := USINT#16#FF; // V1.3.2
+            diagnostics.firstParameterError := _firstParameterError;
+            diagnostics.errorValue := USINT#16#FF;
             
             _instOnDelay(signal := FALSE,
                         duration := TIMER_ALLOCATION);
@@ -593,7 +593,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                     END_IF;
                                 
                                 ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fbSubState = RTCSinamicsAcyclicStates#FB_BUSY_WriteRecord) THEN
-                                    _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                    _errorCount := UINT#0;  // Reset error counter
                                     _fbSubState := RTCSinamicsAcyclicStates#FB_BUSY_ReadRecord; // WriteRecord completed and continue with ReadRecord
                                 
                                 END_IF; // statCmdError = TRUE
@@ -646,7 +646,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             ELSE
                                                 _errorCount := _errorCount + UINT#1;  // Increment internal error counter
                                                 _fbSubStateOld := _fbSubState;
-                                                // V1.3.2. If error 80A0 then should be retry with WriteRecord command
+                                                // If error 80A0 then should be retry with WriteRecord command
                                                 IF (tempStatusWord = WORD#16#80A0) THEN
                                                 _fbSubStateOld := RTCSinamicsAcyclicStates#FB_BUSY_WriteRecord;
                                                 END_IF;
@@ -713,12 +713,12 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                 // Parameter error
                                                 IF (_respParameterData[tempPointer] = TO_BYTE(DriveValueFormats#FORMAT_ERROR)) THEN
                                                 
-                                                    _parameter[tempIndex].errorValue := TO_USINT(_respParameterData[tempPointer + 3]); // V1.3.2
+                                                    _parameter[tempIndex].errorValue := TO_USINT(_respParameterData[tempPointer + 3]);
                                                     // Save first parameter error in telegram
                                                     IF (_firstParameterError = NO_PARAMETER_ERROR) THEN
                                                         _firstParameterError := tempIndex;
                                                         diagnostics.firstParameterError := _firstParameterError;
-                                                        diagnostics.errorValue := _parameter[tempIndex].errorValue; // V1.3.2
+                                                        diagnostics.errorValue := _parameter[tempIndex].errorValue;
                                                         _error := TRUE;
                                                         _stateNumber := _fbSubState;
                                                         _status := DriveFunctionStatus#ERR_PARAMETER;
@@ -787,7 +787,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _stateNumber := _fbState;
                         _fbState := RTCSinamicsAcyclicStates#FB_ERROR;
                         
-                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN // V1.5.1
+                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN
                         requestBufferHeader.lockBuffer := TRUE;
                         IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                             requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -824,7 +824,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             IF (_stateNumber <> RTCSinamicsAcyclicStates#FB_FIRST_CYCLE) AND (_stateNumber <> RTCSinamicsAcyclicStates#FB_ALLOCATE)
                 AND (_busy = TRUE) AND (_withoutResourceManager = FALSE)
             THEN
-                IF requestBufferHeader.lockBuffer = FALSE THEN  // V1.5.1
+                IF requestBufferHeader.lockBuffer = FALSE THEN
                     requestBufferHeader.lockBuffer := TRUE;
                     IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                         requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -874,7 +874,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
         // Write static values to outputs
         IF _busy = FALSE OR _error = FALSE
-        THEN  // V1.5.1
+        THEN
             error := _error;
             status := _status;
         END_IF;

@@ -1,8 +1,6 @@
 USING System.Timer;
-USING System.DateTime;
-USING System.Math;
-USING Siemens.Simatic.Hardware.Utilities;
-USING Siemens.Simatic.Clocks;
+USING Siemens.S7.Hardware.Utilities;
+USING Siemens.S7.Clocks;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL
@@ -110,13 +108,13 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             _currentMessage : DriveMessageType;
             /// Current data and current time-of-day of the CPU clock
             _cpuTime : LDATE_AND_TIME;
-            /// TRUE: r2124 (represents system runtime total of CU ) is not yet read and evaluate
+            /// TRUE: r2114 (represents system runtime total of CU ) is not yet read and evaluate
             _cuTimeNotRead : BOOL;
             /// TRUE: CPU time is not yet read
             _cpuTimeNotRead : BOOL;
-            /// Static variable represents r2124[0] - ms, convert to TOD
+            /// Static variable represents r2114[0] - ms, convert to TOD
             _driveObjectTOD : TIME_OF_DAY;
-            /// Static variable represents r2124[1] - days
+            /// Static variable represents r2114[1] - days
             _driveObjectDays : DINT;
             /// Difference in days between actual time from system runtime counter and time from come message
             _diffDays : DINT;
@@ -141,16 +139,8 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             tempDriveObjectDays : DINT;
             // Temporary variable for data type TOD
             tempDriveObjectTOD : TIME_OF_DAY;
-            /// Temporary variable for days
-            tempDays : DINT;
-            /// Temporary variable for time of day
-            tempTOD : TIME_OF_DAY;
             // Return value of system function
             tempRetValWord : WORD;
-            // Temporary variable for quititent
-            tempQuitient : DINT;
-            // Temporary variable for remainder
-            tempRemainder : DINT;
             // Temporary DTL variable
             tempDTL : LDATE_AND_TIME;
             // Current Geo Address information
@@ -180,18 +170,14 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             PARAMETER_COUNT_READ_UPPER_LIM : INT := INT#33;
             // Count of elements in one message type
             ELEMENTS_COUNT_UPPER_LIM : INT := INT#7;
-            // Max count of days of data type "Time"
-            MAX_COUNT_DAYS : DINT := DINT#24;
             // Drive object ID for G120 (e.g. CU240)
             DRIVE_OBJECT_ID_G120 : SINT := SINT#1;
             // Upper limit of elements in LAcycCom_typeDriveMessages
             MESSAGES_UPPER_LIM_LOCAL : INT := INT#15;
-            // Constant to conversion from days to ms (1000*60*60*24)
-            DAYS_TO_MS : DINT := DINT#86400000;
+            // Nanoseconds per day
+            DAYS_TO_NS : LINT := LINT#86_400_000_000_000;
             // Maxmimum number of messages
             MESSAGES_COUNT_UPPER_LIM : INT := INT#23;
-            // Conversion value for days to ns
-            TO_NS : LREAL := LREAL#1.0e+9 * 3600 * 24;
         END_VAR
 
         // Check if FB is triggered
@@ -225,8 +211,8 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             _offset := SINT#0;
             _indexNew := SINT#0;
             diagnostics := tempVoidDiagnostics;
-            diagnostics.firstParameterError := -1; // V1.3.2
-            diagnostics.errorValue := USINT#16#FF; // V1.3.2
+            diagnostics.firstParameterError := -1;
+            diagnostics.errorValue := USINT#16#FF;
             _warningNoMessages := FALSE;
             _warningRetriggering := FALSE;
             _currentMessage := DriveMessageType#ALARM;
@@ -449,7 +435,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                 
                     // Call ReadDriveParams
                     _instReadDriveParams(execute := TRUE,
-                                         parameterCount := PARAMETER_COUNT_READ_UPPER_LIM + 1, //34 parameter = 32 parameter for messages + 2 parameter for "System Runtime Total" r2124[0] and r2124[1]
+                                         parameterCount := PARAMETER_COUNT_READ_UPPER_LIM + 1, //34 parameter = 32 parameter for messages + 2 parameter for "System Runtime Total" r2114[0] and r2114[1]
                                          driveObjectId := _driveObjectId,
                                          hardwareId := _hardwareId,
                                          requestBufferHeader := requestBufferHeader,
@@ -459,10 +445,10 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     IF NOT _instReadDriveParams.busy THEN
                         diagnostics := _instReadDriveParams.diagnostics;
                         IF _instReadDriveParams.done = TRUE THEN
-                            // CU Time from parameter r2124
+                            // CU Time from parameter r2114
                             IF _cuTimeNotRead = TRUE THEN
                                 _driveObjectDays := TO_DINT(_dataset[33].dwordValue);   // Days as DINT
-                                _driveObjectTOD := TO_TOD(TO_LWORD(TO_LINT(_dataset[32].dwordValue) * LINT#1000000)); // ms convert to TOD
+                                _driveObjectTOD := TO_TOD(_dataset[32].dwordValue); // ms convert to TOD
                                 _cuTimeNotRead := FALSE;
                             END_IF;
                         
@@ -477,36 +463,15 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                     _buffer[_offset].info := TO_UDINT(_dataset[tempIndex + OFFSET_INFO].dwordValue);
                                     tempDriveObjectDays := TO_DINT(_dataset[tempIndex + OFFSET_DAYS].dwordValue);
-                                    tempDriveObjectTOD := TO_TOD(TO_LWORD(_dataset[tempIndex + OFFSET_MS].dwordValue));
+                                    tempDriveObjectTOD := TO_TOD(_dataset[tempIndex + OFFSET_MS].dwordValue);
                                     //=======================================================================================================================================
                                     // Calcutation "come Date and Time" of G120. This CUs (all G120 except CU230P-2) have only system runtime counter...
                                     // comeDateAndTime = CPU Time(statCPUTime) - (difference statCUDays and tempDays) - (difference statCUTOD and tempTOD)
                                     _diffDays := _driveObjectDays - tempDriveObjectDays; // Difference in days between actual time from system runtime counter and time from come message
-                                    _buffer[_offset].comeDateAndTime := _cpuTime;
-                                    IF ABS(_diffDays) <= MAX_COUNT_DAYS THEN  // Max value of variable Time is T#24d
-                                        tempDays := (TO_DINT(TO_LWORD(_buffer[_offset].comeDateAndTime)) / DAYS_TO_MS) - _diffDays; // Difference drive object days to diff days
-                                        tempTOD := TO_TOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
-                                        NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), TO_LTOD(tempTOD), _buffer[_offset].comeDateAndTime); // create new date and time based on day difference and current time of day
-
-                                    ELSE // When count of days > 24 then must be sliced
-                                        tempQuitient := _diffDays / MAX_COUNT_DAYS;
-                                        tempRemainder := _diffDays MOD MAX_COUNT_DAYS;
-                                            FOR tempSort := 1 TO TO_SINT(tempQuitient) DO
-                                            tempDays := (TO_DINT(TO_LWORD(_buffer[_offset].comeDateAndTime)) / DAYS_TO_MS) - (MAX_COUNT_DAYS * DAYS_TO_MS);
-                                            tempTOD := TO_TOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
-                                            NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), TO_LTOD(tempTOD), _buffer[_offset].comeDateAndTime); // create new date and time based on day difference and current time of day
-                                        END_FOR;                    
-                                        tempDays := (TO_DINT(TO_LWORD(_buffer[_offset].comeDateAndTime)) / DAYS_TO_MS) - (tempRemainder * DAYS_TO_MS); // Difference statCUDays and tempDays in format Time
-                                        tempTOD := TO_TOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
-                                        NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), TO_LTOD(tempTOD), _buffer[_offset].comeDateAndTime);
-                                    END_IF;
-
-                                    // tempTime := T_DIFF(IN1 := statDriveObjectTOD, IN2 := tempDriveObjectTOD); // Difference statCUTOD and tempTOD in format Time - ms
-                                    // statBuffer.comeDateAndTime[statOffset] := T_SUB(IN1 := statBuffer.comeDateAndTime[statOffset], IN2 := tempTime); // Subtraction ms    
-
-                                    tempDays := TO_DINT(TO_LWORD(_driveObjectTOD)) - TO_DINT(TO_LWORD(tempDriveObjectTOD)) / DAYS_TO_MS; // Difference statCUTOD and tempTOD in format Time - ms
-                                    tempTOD := TO_TOD(_buffer[_offset].comeDateAndTime); // extract time of day from buffer
-                                    NewDateAndTime(TO_LDATE(TO_LWORD(tempDays)), TO_LTOD(tempTOD), _buffer[_offset].comeDateAndTime);
+                                    // TOD difference may be negative; the day difference compensates
+                                    _buffer[_offset].comeDateAndTime := _cpuTime
+                                        - TO_LTIME(TO_LWORD(TO_LINT(_diffDays) * DAYS_TO_NS))
+                                        - TO_LTIME(_driveObjectTOD - tempDriveObjectTOD);
 
                                     //=======================================================================================================================================
                                     _buffer[_offset].messageType := _currentMessage; // Identifier for message

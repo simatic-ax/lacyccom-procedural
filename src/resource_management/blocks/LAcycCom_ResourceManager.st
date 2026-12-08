@@ -1,6 +1,6 @@
 USING System.Timer;
-USING Siemens.Simatic.Hardware.Utilities;
-USING Siemens.Simatic.Diagnostics;
+USING Siemens.S7.Hardware.Utilities;
+USING Siemens.S7.Diagnostics;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL
@@ -469,7 +469,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                 
                 tempRequestBufferElement := requestBuffer[tempActBufferIndex];
                 
-                FOR tempIndex := 0 TO ResourcesConstants#ACTIVE_REQUESTS DO // V1.1.2
+                FOR tempIndex := 0 TO ResourcesConstants#ACTIVE_REQUESTS DO
                     IF requestBufferHeader.activeRequests[tempIndex].bufferIndex = tempActBufferIndex THEN
                     requestBufferHeader.activeRequests[tempIndex].bufferIndex := -1;
                     requestBufferHeader.activeRequests[tempIndex].maxAssignedTime := config.maxAssignedTime;

@@ -113,13 +113,13 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                         requestBufferHeader := requestBufferHeader,
                                         requestBuffer := requestBuffer);
             diagnostics := tempVoidDiagnostics;
-            diagnostics.firstParameterError := -1; // V1.3.2
-            diagnostics.errorValue := USINT#16#FF; // V1.3.2
+            diagnostics.firstParameterError := -1;
+            diagnostics.errorValue := USINT#16#FF;
             _warningRetriggering := FALSE;
         
         IF (_driveObjectId > MAX_DRIVE_OBJECT_NO)
             OR (_driveObjectId = 0)
-        THEN // V1.5.2
+        THEN
             // Wrong drive object ID at input
             _error := TRUE;
             status := DriveFunctionStatus#ERR_INVALID_DRIVE_OBJECT_ID;

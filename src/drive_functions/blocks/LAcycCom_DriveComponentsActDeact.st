@@ -1,6 +1,6 @@
 USING System.Timer;
 USING System.Math;
-USING Siemens.Simatic.DistributedIO;
+USING Siemens.S7.DistributedIO;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL
@@ -318,7 +318,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     END_FOR;
 
                     // Initialization after start
-                    IF driveObjectId < 0 THEN // V1.5
+                    IF driveObjectId < 0 THEN
                         _dataRecordNo := 16#B02E; // Base Mode Parameter Access local; doId not relevant
                         _doId := BYTE#0;
 
@@ -328,7 +328,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _dataRecordNo := DINT#16#B02F; // Base Mode Parameter Access global
                         _doId := TO_BYTE(driveObjectId);
 
-                    ELSE // V1.5.2
+                    ELSE
                         // Wrong drive object ID at input
                         _error := TRUE;
                         _stateNumber := _fBState;
@@ -345,8 +345,8 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     diagnostics.driveObjectId := TO_SINT(_doId);
                     diagnostics.hardwareId := _hwId;
                     diagnostics.parameterCount := 0;
-                    diagnostics.firstParameterError := _firstParameterError; // V1.3.2
-                    diagnostics.errorValue := USINT#16#FF; // V1.3.2
+                    diagnostics.firstParameterError := _firstParameterError;
+                    diagnostics.errorValue := USINT#16#FF;
 
                     // Check for valid input
                     FOR tempIndex := 0 TO NO_OF_PARAMETERS_UPPER_LIM DO
@@ -514,7 +514,6 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                 _reqReadParameterHeader.refNo := _refNo; // Telegram reference number
                                 _reqReadParameterHeader.reqId := BYTE#16#01;  // 0x01 = request parameters
                                 _reqReadParameterHeader.doId := _doId;  // Drive object identification number of CU
-                                // V1.3.3
                                 _countOfElements := NO_OF_PARAMETERS_UPPER_LIM + 1;
                                 _reqReadParameterHeader.parameterNo := TO_BYTE(_countOfElements);  // Count of parameters
                                 diagnostics.parameterCount := _countOfElements; // Count of parameter to read
@@ -584,11 +583,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                         tempPointer := tempPointer + 4;  // Points to the next parameter address
 
                                     ELSIF (_parameter[tempIndex].format <> DriveValueFormats#FORMAT_INTEGER_16)
-                                        AND (_objectMode[tempIndex] >= DriveComponentMode#DEACTIVATE_AND_NOT_PRESENT) AND (_objectMode[tempIndex] <= DriveComponentMode#DEACTIVATE_AND_NOT_PRESENT) THEN // V1.3.3
+                                        AND (_objectMode[tempIndex] >= DriveComponentMode#DEACTIVATE_AND_NOT_PRESENT) AND (_objectMode[tempIndex] <= DriveComponentMode#DEACTIVATE_AND_NOT_PRESENT) THEN
                                         _error := TRUE;
                                         _fBState := DriveCompoenentsActDeactStates#FB_ERROR;
                                         _stateNumber := _fBSubState;
-                                        IF _firstParameterError = NO_PARAMETER_ERROR THEN // V1.3.3
+                                        IF _firstParameterError = NO_PARAMETER_ERROR THEN
                                         _firstParameterError := tempIndex;
                                         diagnostics.firstParameterError := _firstParameterError;
                                         END_IF;
@@ -611,7 +610,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                     _fBSubState := DriveCompoenentsActDeactStates#FB_BUSY_CHECK_PROGRESS;
 
                                 ELSIF _error <> TRUE THEN // Creating write telegram
-                                    // Clearing the receive buffer V1.3.3
+                                    // Clearing the receive buffer
                                     _respParameterHeader := tempVoidHeader;
                                     FOR tempIndex := 0 TO LENGTH_READ_PARAMETER_TELEGRAM_UPPER_LIM DO
                                         _respParameterData[tempIndex] := BYTE#16#00;
@@ -702,7 +701,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                         ELSE
                                             _errorCount := _errorCount + UINT#1;  // Increment internal error counter
-                                            _fBSubStateOld := _fBSubState; // V1.3.3
+                                            _fBSubStateOld := _fBSubState;
                                             _fBSubState := DriveCompoenentsActDeactStates#FB_BUSY_WAIT;
                                         END_IF;
                                     ELSE
@@ -714,10 +713,10 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                     END_IF;
 
                                 ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fBSubState = DriveCompoenentsActDeactStates#FB_BUSY_WriteRecord_DO_DATA) THEN  // Processing completed without errors
-                                    _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                    _errorCount := UINT#0;  // Reset error counter
                                     _fBSubState := DriveCompoenentsActDeactStates#FB_BUSY_ReadRecord_DO_DATA; // WriteRecord completed and continue with ReadRecord
                                 ELSIF (_cmdDone = TRUE) AND (_error = FALSE) AND (_fBSubState = DriveCompoenentsActDeactStates#FB_BUSY_WriteRecord_READ) THEN  // Processing completed without errors
-                                    _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                    _errorCount := UINT#0;  // Reset error counter
                                     _fBSubState := DriveCompoenentsActDeactStates#FB_BUSY_ReadRecord_READ; // WriteRecord completed and continue with ReadRecord
                                 END_IF; // _cmdError = TRUE
 
@@ -768,7 +767,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             ELSE
                                                 _errorCount := _errorCount + UINT#1;  // Increment internal error counter
                                                 _fBSubStateOld := _fBSubState;
-                                                // V1.3.2. If error 80A0 then should be retry with WriteRecord command
+                                                // If error 80A0 then should be retry with WriteRecord command
                                                 IF (tempStatusWord = WORD#16#80A0) AND _fBSubState = DriveCompoenentsActDeactStates#FB_BUSY_ReadRecord_READ THEN
                                                     _fBSubStateOld := DriveCompoenentsActDeactStates#FB_BUSY_WriteRecord_READ;
                                                 ELSIF (tempStatusWord = WORD#16#80A0) AND _fBSubState = DriveCompoenentsActDeactStates#FB_BUSY_ReadRecord_DO_DATA THEN
@@ -850,7 +849,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                     IF (_firstParameterError = NO_PARAMETER_ERROR) AND (_objectMode[tempIndex] <> -1) THEN
                                                         _firstParameterError := tempIndex;
                                                         diagnostics.firstParameterError := _firstParameterError;
-                                                        diagnostics.errorValue := _parameter[tempIndex].errorValue; // V1.3.2
+                                                        diagnostics.errorValue := _parameter[tempIndex].errorValue;
                                                         _error := TRUE;
                                                         _stateNumber := _fBSubState;
                                                         _status := DriveFunctionStatus#ERR_PARAMETER;
@@ -887,7 +886,6 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                         ELSE
                                             // Error occurred during writing process (changing parameter values)
                                             IF (_respParameterHeader.reqId = BYTE#16#82) THEN  // reqId: 16#82 (Error occurred during writing parameters)
-                                                // V1.3.3
                                                 tempPointer := 0;
                                                 FOR tempIndex := 0 TO NO_OF_PARAMETERS_UPPER_LIM DO
                                                     // Only if this parameter should be written
@@ -899,12 +897,12 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                         // Parameter error
                                                         IF (_respParameterData[tempPointer] = FORMAT_ERROR) THEN
 
-                                                            _parameter[tempIndex].errorValue := TO_USINT(_respParameterData[tempPointer + 3]); // V1.3.2
+                                                            _parameter[tempIndex].errorValue := TO_USINT(_respParameterData[tempPointer + 3]);
                                                             // Save first parameter error in telegram
                                                             IF (_firstParameterError = NO_PARAMETER_ERROR) THEN
                                                                 _firstParameterError := tempIndex;
                                                                 diagnostics.firstParameterError := _firstParameterError;
-                                                                diagnostics.errorValue := _parameter[tempIndex].errorValue; // V1.3.2
+                                                                diagnostics.errorValue := _parameter[tempIndex].errorValue;
                                                                 _error := TRUE;
                                                                 _stateNumber := _fBSubState;
                                                                 _status := DriveFunctionStatus#ERR_PARAMETER;
@@ -968,7 +966,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _stateNumber := _fBState;
                         _fBState := DriveCompoenentsActDeactStates#FB_ERROR;
 
-                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN // V1.5.1
+                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN
                         requestBufferHeader.lockBuffer := TRUE;
                         IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                             requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -1005,7 +1003,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             IF (_stateNumber <> DriveCompoenentsActDeactStates#FB_FIRST_CYCLE) AND (_stateNumber <> DriveCompoenentsActDeactStates#FB_ALLOCATE)
                 AND (_busy = TRUE) AND (_withoutResourceManager = FALSE)
             THEN
-                IF requestBufferHeader.lockBuffer = FALSE THEN  // V1.5.1
+                IF requestBufferHeader.lockBuffer = FALSE THEN
                     requestBufferHeader.lockBuffer := TRUE;
                     IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                         requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -1058,7 +1056,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
         // Write static values to outputs
         IF _busy = FALSE OR _error = FALSE
-        THEN  // V1.5.1
+        THEN
             error := _error;
             status := _status;
         END_IF;

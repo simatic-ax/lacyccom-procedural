@@ -1,6 +1,6 @@
 USING System.Timer;
 USING System.Math;
-USING Siemens.Simatic.DistributedIO;
+USING Siemens.S7.DistributedIO;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL
@@ -292,7 +292,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     END_FOR;
                     
                     // Initialization after start
-                    IF driveObjectId < 0 THEN // V1.5
+                    IF driveObjectId < 0 THEN
                         _dataRecordNo := DINT#16#B02E; // Base Mode Parameter Access local; doId not relevant
                         _doId := BYTE#16#0;
                         
@@ -301,7 +301,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     THEN
                         _dataRecordNo := DINT#16#B02F; // Base Mode Parameter Access global
                         _doId := TO_BYTE(driveObjectId);          
-                    ELSE // V1.5.2 
+                    ELSE
                         // Wrong drive object ID at input
                         _error := TRUE;
                         _stateNumber := _fbState;
@@ -321,14 +321,14 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                     diagnostics.driveObjectId := TO_SINT(_doId);
                     diagnostics.hardwareId := _hwId;
-                    diagnostics.firstParameterError := _firstParameterError; // V1.3.2
-                    diagnostics.errorValue := USINT#16#FF; // V1.3.2
+                    diagnostics.firstParameterError := _firstParameterError;
+                    diagnostics.errorValue := USINT#16#FF;
                     
                     // Reference number for next request
                     _refNo := TO_BYTE(TO_SINT(_refNo) + 1);
                     _refNo := Max(_refNo, BYTE#16#01);
 
-                    IF _error THEN // V1.5.2: Check if error appeared
+                    IF _error THEN // Check if error appeared
                         ;	        
                     // Next state is depending on the FB mode
                     ELSIF (_withoutResourceManager = FALSE) THEN
@@ -347,7 +347,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                             (_countOfElements <= WRITE_PARAMETERS_UPPER_LIM)
                         THEN
                             diagnostics.parameterCount := _countOfElements;
-                        ELSIF (tempParameterCount >= 1) AND // V1.3.2
+                        ELSIF (tempParameterCount >= 1) AND
                             // Check if numberOfParameters <= 19
                             (tempParameterCount <= WRITE_PARAMETERS_UPPER_LIM) AND
                             (_countOfElements >= tempParameterCount)
@@ -556,11 +556,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                         CASE _parameter[tempIndex].format OF
                                             DriveValueFormats#FORMAT_INTEGER_8:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_REAL) THEN
-                                                    tempDWord := TO_DWORD(TO_SINT(_parameter[0].realValue));
+                                                    tempDWord := TO_DWORD(TO_SINT(_parameter[tempIndex].realValue));
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_DWORD) THEN
-                                                    tempDWord := _parameter[0].dwordValue;
+                                                    tempDWord := _parameter[tempIndex].dwordValue;
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempDWord := TO_DWORD(TO_SINT(_parameter[0].lrealValue));
+                                                    tempDWord := TO_DWORD(TO_SINT(_parameter[tempIndex].lrealValue));
                                                 END_IF;
                                             
                                                 _reqWriteParameterData[tempPointer + 3] := tempDWord.%B1;
@@ -570,11 +570,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                 
                                             DriveValueFormats#FORMAT_INTEGER_16:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_REAL) THEN
-                                                    tempDWord := TO_DWORD(TO_INT(_parameter[0].realValue));
+                                                    tempDWord := TO_DWORD(TO_INT(_parameter[tempIndex].realValue));
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_DWORD) THEN
-                                                    tempDWord := _parameter[0].dwordValue;
+                                                    tempDWord := _parameter[tempIndex].dwordValue;
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempDWord := TO_DWORD(TO_INT(_parameter[0].lrealValue));
+                                                    tempDWord := TO_DWORD(TO_INT(_parameter[tempIndex].lrealValue));
                                                 END_IF;
 
                                                 _reqWriteParameterData[tempPointer + 3] := tempDWord.%B0;
@@ -584,11 +584,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             
                                             DriveValueFormats#FORMAT_INTEGER_32:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_REAL) THEN
-                                                    tempDWord := TO_DWORD(TO_DINT(_parameter[0].realValue));
+                                                    tempDWord := TO_DWORD(TO_DINT(_parameter[tempIndex].realValue));
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_DWORD) THEN
-                                                    tempDWord := _parameter[0].dwordValue;
+                                                    tempDWord := _parameter[tempIndex].dwordValue;
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempDWord := TO_DWORD(TO_DINT(_parameter[0].lrealValue));
+                                                    tempDWord := TO_DWORD(TO_DINT(_parameter[tempIndex].lrealValue));
                                                 END_IF;
                                             
                                                 _reqWriteParameterData[tempPointer + 5] := tempDWord.%B0;
@@ -598,13 +598,13 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                 
                                                 tempPointer := tempPointer + 6; // Points to the next parameter address
                                                 
-                                            DriveValueFormats#FORMAT_UNSIGNED_8, DriveValueFormats#FORMAT_OCTET_STRING: // V1.5 change OCTET_STRING:
+                                            DriveValueFormats#FORMAT_UNSIGNED_8, DriveValueFormats#FORMAT_OCTET_STRING:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_REAL) THEN
-                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[0].realValue));
+                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[tempIndex].realValue));
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_DWORD) THEN
-                                                    tempDWord := _parameter[0].dwordValue;
+                                                    tempDWord := _parameter[tempIndex].dwordValue;
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[0].lrealValue));
+                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[tempIndex].lrealValue));
                                                 END_IF;
 
                                                 _reqWriteParameterData[tempPointer + 3] := tempDWord.%B1;
@@ -614,11 +614,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                 
                                             DriveValueFormats#FORMAT_UNSIGNED_16:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_REAL) THEN
-                                                    tempDWord := TO_DWORD(TO_SINT(_parameter[0].realValue));
+                                                    tempDWord := TO_DWORD(TO_UINT(_parameter[tempIndex].realValue));
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_DWORD) THEN
-                                                    tempDWord := _parameter[0].dwordValue;
+                                                    tempDWord := _parameter[tempIndex].dwordValue;
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempDWord := TO_DWORD(TO_SINT(_parameter[0].lrealValue));
+                                                    tempDWord := TO_DWORD(TO_UINT(_parameter[tempIndex].lrealValue));
                                                 END_IF;
                                             
                                                 _reqWriteParameterData[tempPointer + 3] := tempDWord.%B0;
@@ -628,11 +628,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                 
                                             DriveValueFormats#FORMAT_UNSIGNED_32, DriveValueFormats#FORMAT_TIME_DIFFERENCE:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_REAL) THEN
-                                                    tempDWord := TO_DWORD(TO_UDINT(_parameter[0].realValue));
+                                                    tempDWord := TO_DWORD(TO_UDINT(_parameter[tempIndex].realValue));
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_DWORD) THEN
-                                                    tempDWord := _parameter[0].dwordValue;
+                                                    tempDWord := _parameter[tempIndex].dwordValue;
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempDWord := TO_DWORD(TO_UDINT(_parameter[0].lrealValue));
+                                                    tempDWord := TO_DWORD(TO_UDINT(_parameter[tempIndex].lrealValue));
                                                 END_IF;
                                             
                                                 _reqWriteParameterData[tempPointer + 5] := tempDWord.%B0;
@@ -644,11 +644,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                             DriveValueFormats#FORMAT_FLOATING_POINT, DriveValueFormats#FORMAT_DOUBLE_WORD:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_REAL) THEN
-                                                    tempDWord := TO_DWORD(_parameter[0].realValue);
+                                                    tempDWord := TO_DWORD(_parameter[tempIndex].realValue);
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_DWORD) THEN
-                                                    tempDWord := _parameter[0].dwordValue;
+                                                    tempDWord := _parameter[tempIndex].dwordValue;
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempDWord := TO_DWORD(TO_LWORD((_parameter[0].lrealValue)));
+                                                    tempDWord := TO_DWORD(TO_REAL(_parameter[tempIndex].lrealValue));
                                                 END_IF;
                                             
                                                 _reqWriteParameterData[tempPointer + 5] := tempDWord.%B0;
@@ -660,11 +660,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             
                                             DriveValueFormats#FORMAT_BYTE:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_REAL) THEN
-                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[0].realValue));
+                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[tempIndex].realValue));
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_DWORD) THEN
-                                                    tempDWord := _parameter[0].dwordValue;
+                                                    tempDWord := _parameter[tempIndex].dwordValue;
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempDWord := TO_DWORD(TO_USINT((_parameter[0].lrealValue)));
+                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[tempIndex].lrealValue));
                                                 END_IF;
                                             
                                                 _reqWriteParameterData[tempPointer + 3] := tempDWord.%B1;
@@ -674,11 +674,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                 
                                             DriveValueFormats#FORMAT_WORD:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_REAL) THEN
-                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[0].realValue));
+                                                    tempDWord := TO_DWORD(TO_UINT(_parameter[tempIndex].realValue));
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_DWORD) THEN
-                                                    tempDWord := _parameter[0].dwordValue;
+                                                    tempDWord := _parameter[tempIndex].dwordValue;
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempDWord := TO_DWORD(TO_USINT((_parameter[0].lrealValue)));
+                                                    tempDWord := TO_DWORD(TO_UINT(_parameter[tempIndex].lrealValue));
                                                 END_IF;
                                             
                                                 _reqWriteParameterData[tempPointer + 3] := tempDWord.%B0;
@@ -688,7 +688,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                             DriveValueFormats#FORMAT_FLOATING_POINT_64:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempLword := TO_LWORD(_parameter[0].lrealValue);
+                                                    tempLword := TO_LWORD(_parameter[tempIndex].lrealValue);
                                                 END_IF;
 
                                                 _reqWriteParameterData[tempPointer + 9] := tempLWord.%B0;
@@ -704,11 +704,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                             DriveValueFormats#FORMAT_BOOLEAN:
                                                 IF (tempActualElement.valueSelector = DatatypeSelector#TYPE_REAL) THEN
-                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[0].realValue));
+                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[tempIndex].realValue));
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_DWORD) THEN
-                                                    tempDWord := _parameter[0].dwordValue;
+                                                    tempDWord := _parameter[tempIndex].dwordValue;
                                                 ELSIF (tempActualElement.valueSelector = DatatypeSelector#TYPE_LREAL) THEN
-                                                    tempDWord := TO_DWORD(TO_USINT((_parameter[0].lrealValue)));
+                                                    tempDWord := TO_DWORD(TO_USINT(_parameter[tempIndex].lrealValue));
                                                 END_IF;
 
                                                 IF (tempDWord <> DWORD#16#0) THEN
@@ -793,11 +793,11 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                     END_IF; // Temporary command status (80A1, 80A7, 80B5, 80C0, 80C1, 80C2, 80C3 oder 80C4) are valid and retry command
                                 
                                 ELSIF (_cmdBusy = FALSE) AND (_cmdDone = TRUE) AND (_error = FALSE) AND (_fbSubState = WriteDriveParamsStates#FB_BUSY_WriteRecord_1) THEN  // Processing completed without errors
-                                    _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                    _errorCount := UINT#0;  // Reset error counter
                                     _fbSubState := WriteDriveParamsStates#FB_BUSY_ReadRecord_1; // WriteRecord completed and continue with ReadRecord
                                 
                                 ELSIF (_cmdBusy = FALSE) AND (_cmdDone = TRUE) AND (_error = FALSE) AND (_fbSubState = WriteDriveParamsStates#FB_BUSY_WriteRecord_2) THEN  // Processing completed without errors
-                                    _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                    _errorCount := UINT#0;  // Reset error counter
                                     _fbSubState := WriteDriveParamsStates#FB_BUSY_ReadRecord_2; // WriteRecord completed and continue with ReadRecord  
                                     // Clearing the receive buffer
                                     _respParameterHeader := tempVoidHeader;
@@ -853,7 +853,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             ELSE
                                                 _errorCount := _errorCount + UINT#1;  // Increment internal error counter
                                                 _fbSubStateOld := _fbSubState;
-                                                // V1.3.2. If error 80A0 then should be retry with WriteRecord command
+                                                // If error 80A0 then should be retry with WriteRecord command
                                                 IF (tempStatusWord = WORD#16#80A0) AND _fbSubState = WriteDriveParamsStates#FB_BUSY_ReadRecord_1 THEN
                                                     _fbSubStateOld := WriteDriveParamsStates#FB_BUSY_WriteRecord_1;
                                                 ELSIF (tempStatusWord = WORD#16#80A0) AND _fbSubState = WriteDriveParamsStates#FB_BUSY_ReadRecord_2 THEN
@@ -923,10 +923,10 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                 IF ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_DOUBLE_WORD) OR
                                                     ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_FLOATING_POINT) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_OCTET_STRING)) OR
                                                     ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_OCTET_STRING) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_TIME_DIFFERENCE)) OR
-                                                    ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_TIME_DIFFERENCE) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_FLOATING_POINT_64)) OR // V1.6.0
-                                                    ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_FLOATING_POINT_64) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_TIME_DIFFERENCE_WO_DATE)) OR // V1.6.0
+                                                    ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_TIME_DIFFERENCE) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_FLOATING_POINT_64)) OR
+                                                    ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_FLOATING_POINT_64) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_TIME_DIFFERENCE_WO_DATE)) OR
                                                     ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_TIME_DIFFERENCE_WO_DATE) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_BYTE)) OR
-                                                    ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_BOOLEAN) AND _parameter[tempIndex].format > DriveValueFormats#FORMAT_ZERO)) // V1.6.0
+                                                    ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_BOOLEAN) AND _parameter[tempIndex].format > DriveValueFormats#FORMAT_ZERO))
                                                 THEN
                                                     _parameter[tempIndex].errorValue := TO_USINT(_respParameterData[tempPointer + 3]);
                                                     // Points to the next parameter address
@@ -963,12 +963,12 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                     // Parameter error
                                                     IF (_respParameterData[tempPointer] = TO_BYTE(DriveValueFormats#FORMAT_ERROR)) THEN
                                                         
-                                                        _parameter[tempIndex].errorValue := TO_USINT(_respParameterData[tempPointer + 3]); // V1.3.2
+                                                        _parameter[tempIndex].errorValue := TO_USINT(_respParameterData[tempPointer + 3]);
                                                         // Save first parameter error in telegram
                                                         IF (_firstParameterError = NO_PARAMETER_ERROR) THEN
                                                             _firstParameterError := tempIndex;
                                                             diagnostics.firstParameterError := _firstParameterError;
-                                                            diagnostics.errorValue := _parameter[tempIndex].errorValue; // V1.3.2
+                                                            diagnostics.errorValue := _parameter[tempIndex].errorValue;
                                                             _error := TRUE;
                                                             _stateNumber := _fbSubState;
                                                             _status := DriveFunctionStatus#ERR_PARAMETER;
@@ -1050,7 +1050,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _stateNumber := _fbState;
                         _fbState := WriteDriveParamsStates#FB_ERROR;
                         
-                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN // V1.5.1
+                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN
                         requestBufferHeader.lockBuffer := TRUE;
                         IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                             requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -1088,7 +1088,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             IF (_stateNumber <> WriteDriveParamsStates#FB_FIRST_CYCLE) AND (_stateNumber <> WriteDriveParamsStates#FB_ALLOCATE)
                 AND (_busy = TRUE) AND (_withoutResourceManager = FALSE)
             THEN
-                IF requestBufferHeader.lockBuffer = FALSE THEN // V1.5.1
+                IF requestBufferHeader.lockBuffer = FALSE THEN
                     requestBufferHeader.lockBuffer := TRUE;
                     IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                         requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -1138,7 +1138,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
         
         // Write static values to outputs
         IF _busy = FALSE OR _error = FALSE
-        THEN  // V1.5.1
+        THEN
             error := _error;
             status := _status;
         END_IF;

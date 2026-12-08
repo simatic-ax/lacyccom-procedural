@@ -1,6 +1,6 @@
 USING System.Timer;
 USING System.Math;
-USING Siemens.Simatic.DistributedIO;
+USING Siemens.S7.DistributedIO;
 
 NAMESPACE Simatic.Ax.LAcycCom.Procedural
     TYPE INTERNAL 
@@ -279,7 +279,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     END_FOR;
                 
                     // Initialization after start       
-                    IF driveObjectId < 0 THEN // V1.5
+                    IF driveObjectId < 0 THEN
                         _dataRecordNo := DINT#16#B02E; // Base Mode Parameter Access local; doId not relevant
                         _doId := BYTE#0;
                         
@@ -289,7 +289,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _dataRecordNo := DINT#16#B02F; // Base Mode Parameter Access global
                         _doId := TO_BYTE(driveObjectId);
                         
-                    ELSE // V1.5.2 
+                    ELSE
                         // Wrong drive object ID at input
                         _error := TRUE;
                         _stateNumber := _fbState;
@@ -307,14 +307,14 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                     
                     diagnostics.driveObjectId := TO_SINT(_doId);
                     diagnostics.hardwareId := _hwId;
-                    diagnostics.firstParameterError := _firstParameterError; // V1.3.2
-                    diagnostics.errorValue := USINT#16#FF; // V1.3.2
+                    diagnostics.firstParameterError := _firstParameterError;
+                    diagnostics.errorValue := USINT#16#FF;
                     
                     // Reference number for next request
                     _refNo := TO_BYTE(TO_UINT(_refNo) + UINT#1);
                     _refNo := Max(_refNo, BYTE#16#01);
 
-                    IF _error THEN // V1.5.2: Check if error appeared
+                    IF _error THEN // Check if error appeared
                         ;
                     
                     // Next state is depending on the FB mode
@@ -335,7 +335,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         (_countOfElements <= READ_PARAMETERS_UPPER_LIM)
                         THEN
                             diagnostics.parameterCount := _countOfElements;
-                        ELSIF (tempParameterCount >= 1) AND  // V1.3.2
+                        ELSIF (tempParameterCount >= 1) AND
                         // Check if numberOfParameters <= 39
                         (tempParameterCount <= READ_PARAMETERS_UPPER_LIM + 1) AND
                         (_countOfElements >= tempParameterCount)
@@ -532,7 +532,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                     END_IF;
                                 
                                 ELSIF (_cmdDone = TRUE) AND (_error = FALSE) THEN  // Processing completed without errors
-                                    _errorCount := UINT#0;  // V1.5.1 Reset error counter
+                                    _errorCount := UINT#0;  // Reset error counter
                                     _fbSubState := ReadDriveParamsStates#FB_BUSY_ReadRecord; // WriteRecord completed and continue with ReadRecord        
                                 END_IF; // statCmdError = TRUE
                             
@@ -582,7 +582,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             ELSE
                                                 _errorCount := _errorCount + UINT#1;  // Increment internal error counter
                                                 _fbSubStateOld := ReadDriveParamsStates#FB_BUSY_ReadRecord;
-                                                // V1.3.2. If error 80A0 then should be retry with WriteRecord command
+                                                // If error 80A0 then should be retry with WriteRecord command
                                                 IF (tempStatusWord = WORD#16#80A0) THEN
                                                     _fbSubStateOld := ReadDriveParamsStates#FB_BUSY_WriteRecord;
                                                 END_IF;
@@ -647,16 +647,16 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                             IF ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_DOUBLE_WORD) OR
                                                 ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_FLOATING_POINT) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_OCTET_STRING)) OR
                                                 ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_OCTET_STRING) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_TIME_DIFFERENCE)) OR
-                                                ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_TIME_DIFFERENCE) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_FLOATING_POINT_64)) OR // V1.6.0
-                                                ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_FLOATING_POINT_64) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_TIME_DIFFERENCE_WO_DATE)) OR // V1.6.0
+                                                ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_TIME_DIFFERENCE) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_FLOATING_POINT_64)) OR
+                                                ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_FLOATING_POINT_64) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_TIME_DIFFERENCE_WO_DATE)) OR
                                                 ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_TIME_DIFFERENCE_WO_DATE) AND (_parameter[tempIndex].format < DriveValueFormats#FORMAT_BYTE)) OR
-                                                ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_BOOLEAN) AND _parameter[tempIndex].format > DriveValueFormats#FORMAT_ZERO)) // V1.6.0
+                                                ((_parameter[tempIndex].format > DriveValueFormats#FORMAT_BOOLEAN) AND _parameter[tempIndex].format > DriveValueFormats#FORMAT_ZERO))
                                             THEN
                                                 // Format = Error, summarize the first and second error byte in a word error variable for each parameter
                                                 _parameter[tempIndex].errorValue := TO_USINT(_respParameterData[tempPointer + 3]);
                                                 IF (_firstParameterError = NO_PARAMETER_ERROR) THEN
                                                     diagnostics.firstParameterError := tempIndex;
-                                                    diagnostics.errorValue := _parameter[tempIndex].errorValue; // V1.3.2
+                                                    diagnostics.errorValue := _parameter[tempIndex].errorValue;
                                                     _firstParameterError := tempIndex;
                                                     _error := TRUE;
                                                     _stateNumber := _fbSubState;
@@ -699,7 +699,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                                         tempPointer := tempPointer + 6; // Points to the next parameter address
 
-                                                    DriveValueFormats#FORMAT_UNSIGNED_8, DriveValueFormats#FORMAT_OCTET_STRING: // V1.5 change OCTET_STRING
+                                                    DriveValueFormats#FORMAT_UNSIGNED_8, DriveValueFormats#FORMAT_OCTET_STRING:
                                                         _parameter[tempIndex].lrealValue := TO_LREAL(TO_USINT(_respParameterData[tempPointer + 2]));          
                                                         _parameter[tempIndex].realValue := TO_REAL(TO_USINT(_respParameterData[tempPointer + 2]));
                                                         _parameter[tempIndex].dwordValue := _respParameterData[tempPointer + 2];
@@ -718,7 +718,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
 
                                                         tempPointer := tempPointer + 4; // Points to the next parameter address
 
-                                                    DriveValueFormats#FORMAT_UNSIGNED_32, DriveValueFormats#FORMAT_TIME_DIFFERENCE, DriveValueFormats#FORMAT_TIME_DIFFERENCE_WO_DATE: // V1.5.4: format "TimeDifference without date indication" added
+                                                    DriveValueFormats#FORMAT_UNSIGNED_32, DriveValueFormats#FORMAT_TIME_DIFFERENCE, DriveValueFormats#FORMAT_TIME_DIFFERENCE_WO_DATE:
                                                         tempDWord.%B0 := _respParameterData[tempPointer + 5];
                                                         tempDWord.%B1 := _respParameterData[tempPointer + 4];
                                                         tempDWord.%B2 := _respParameterData[tempPointer + 3];
@@ -745,8 +745,8 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                         tempPointer := tempPointer + 6; // Points to the next parameter address
 
                                                     DriveValueFormats#FORMAT_BYTE:
-                                                        _parameter[tempIndex].lrealValue := TO_LREAL(TO_SINT(_respParameterData[tempPointer + 2]));          
-                                                        _parameter[tempIndex].realValue := TO_REAL(TO_SINT(_respParameterData[tempPointer + 2]));
+                                                        _parameter[tempIndex].lrealValue := TO_LREAL(TO_USINT(_respParameterData[tempPointer + 2]));          
+                                                        _parameter[tempIndex].realValue := TO_REAL(TO_USINT(_respParameterData[tempPointer + 2]));
                                                         _parameter[tempIndex].dwordValue := _respParameterData[tempPointer + 2];
                                                         _parameter[tempIndex].errorValue := USINT#16#FF; // Sets the error status and diagnostics      
 
@@ -756,8 +756,8 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                                                         tempWord.%B0 := _respParameterData[tempPointer + 3];
                                                         tempWord.%B1 := _respParameterData[tempPointer + 2];
                                                         
-                                                        _parameter[tempIndex].lrealValue := TO_LREAL(TO_SINT(tempWord));
-                                                        _parameter[tempIndex].realValue := TO_REAL(TO_SINT(tempWord));
+                                                        _parameter[tempIndex].lrealValue := TO_LREAL(TO_UINT(tempWord));
+                                                        _parameter[tempIndex].realValue := TO_REAL(TO_UINT(tempWord));
                                                         _parameter[tempIndex].dwordValue := tempWord;
                                                         _parameter[tempIndex].errorValue := USINT#16#FF; // Sets the error status and diagnostics
 
@@ -874,7 +874,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
                         _stateNumber := _fbState;
                         _fbState := ReadDriveParamsStates#FB_ERROR;
                         
-                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN // V1.5.1
+                    ELSIF (requestBufferHeader.lockBuffer = FALSE) THEN
                         requestBufferHeader.lockBuffer := TRUE;
                         IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
                             requestBuffer[_allocatedIndex].state.%X2 := TRUE;
@@ -910,7 +910,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
             IF (_stateNumber <> ReadDriveParamsStates#FB_FIRST_CYCLE) AND (_stateNumber <> ReadDriveParamsStates#FB_ALLOCATE)
                 AND (_busy = TRUE) AND (_withoutResourceManager = FALSE)
             THEN
-                IF requestBufferHeader.lockBuffer = FALSE THEN // V1.5.1
+                IF requestBufferHeader.lockBuffer = FALSE THEN
                     requestBufferHeader.lockBuffer := TRUE;
 
                     IF (requestBuffer[_allocatedIndex].state.%X0 = TRUE) THEN
@@ -962,7 +962,7 @@ NAMESPACE Simatic.Ax.LAcycCom.Procedural
         END_IF;
        
         IF _busy = FALSE OR _error = FALSE
-        THEN  // V1.5.1
+        THEN
             error := _error;
             status := _status;
         END_IF;
